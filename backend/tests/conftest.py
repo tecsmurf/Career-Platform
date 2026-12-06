@@ -189,3 +189,20 @@ async def make_client():
     yield _make
     for ac in clients:
         await ac.aclose()
+
+
+@pytest.fixture(autouse=True)
+def _listings_test_defaults(monkeypatch):
+    """Job listings: no background refreshes, no Adzuna key, no default boards;
+    any refresh a test starts uses the test database."""
+    from app.api import listings as listings_api
+
+    monkeypatch.setattr(settings, "LISTINGS_SCHEDULER_ENABLED", False)
+    monkeypatch.setattr(settings, "LISTINGS_CRON_TOKEN", "")
+    monkeypatch.setattr(settings, "ADZUNA_APP_ID", "")
+    monkeypatch.setattr(settings, "ADZUNA_APP_KEY", "")
+    monkeypatch.setattr(settings, "LISTINGS_BOARDS", "")
+    monkeypatch.setattr(settings, "JOBICY_ENABLED", False)
+    app.dependency_overrides[listings_api.listings_session_factory] = lambda: test_session
+    yield
+    app.dependency_overrides.pop(listings_api.listings_session_factory, None)

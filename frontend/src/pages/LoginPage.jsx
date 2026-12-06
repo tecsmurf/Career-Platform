@@ -116,6 +116,7 @@ export default function LoginPage() {
       </form>
 
       <p className="auth-alt">Don’t have an account? <Link to="/register">Create one</Link></p>
+      <p className="auth-alt"><Link to="/jobs">Browse today’s job openings</Link> — no account needed.</p>
     </AuthShell>
   );
 }

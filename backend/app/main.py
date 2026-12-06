@@ -2,8 +2,9 @@
 AI Career Platform — Main Application
 ======================================
 """
+import asyncio
 import logging
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 
 from fastapi import FastAPI, Request
 from fastapi.encoders import jsonable_encoder
@@ -13,7 +14,8 @@ from fastapi.responses import JSONResponse
 
 from app.api import router as api_router
 from app.core.config import settings
-from app.database import init_db
+from app.database import async_session, init_db
+from app.services.listings import refresh as listings_refresh
 
 
 @asynccontextmanager
@@ -27,8 +29,14 @@ async def lifespan(app: FastAPI):
             "emails are then limited only per account and by the daily quota; set CLIENT_IP_HEADER "
             "(e.g. CF-Connecting-IP) to enable per-IP limits."
         )
+    scheduler = None
+    if settings.LISTINGS_ENABLED and settings.LISTINGS_SCHEDULER_ENABLED:
+        scheduler = asyncio.create_task(listings_refresh.scheduler_loop(async_session))
     yield
-    # Shutdown: cleanup (nothing needed for now)
+    if scheduler is not None:
+        scheduler.cancel()
+        with suppress(asyncio.CancelledError):
+            await scheduler
 
 
 app = FastAPI(

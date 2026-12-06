@@ -144,4 +144,11 @@ export const applyAPI = {
   runSource: (id) => api.post(`/apply/sources/${id}/run`, null, { timeout: 90000 }),
 };
 
+// Public job listings (refreshed daily). Browsing needs no sign-in; saving does.
+export const listingsAPI = {
+  list: (params) => api.get('/listings', { params }),
+  status: () => api.get('/listings/status'),
+  save: (id) => api.post(`/listings/${id}/save`),
+};
+
 export default api;
