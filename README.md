@@ -331,7 +331,7 @@ Interactive docs are served at **`/docs`** (Swagger UI) and **`/redoc`** when th
 | `GET` | `/api/jobs/{id}` | Get one job | 🔒 |
 | `PUT` | `/api/jobs/{id}` | Update a job | 🔒 |
 | `DELETE` | `/api/jobs/{id}` | Delete a job | 🔒 |
-| `GET` | `/api/listings` | Fresh job openings (`q`, `location`, `remote`, `source`, `page`) | — |
+| `GET` | `/api/listings` | Fresh job openings (`q`, `location`, `remote`, `source`, `page`) | |
 | `GET` | `/api/listings/status` | Last refresh time and counts per source | |
 | `POST` | `/api/listings/{id}/save` | Copy a listing into your tracker as "Saved" | 🔒 |
 | `POST` | `/api/listings/refresh` | Start a refresh (daily cron, `X-Listings-Token` header) | cron token |
