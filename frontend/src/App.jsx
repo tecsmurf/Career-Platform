@@ -13,6 +13,7 @@ import ApplicationsPage from './pages/apply/ApplicationsPage';
 import ApplicationDetailPage from './pages/apply/ApplicationDetailPage';
 import BoardsPage from './pages/apply/BoardsPage';
 import ProfilePage from './pages/apply/ProfilePage';
+import JobsPage from './pages/JobsPage';
 
 function FullLoader() {
   return (
@@ -44,6 +45,7 @@ function AppRoutes() {
       <Route path="/register" element={<PublicRoute><RegisterPage /></PublicRoute>} />
       <Route path="/verify-email" element={<PublicRoute><VerifyEmailPage /></PublicRoute>} />
       <Route path="/forgot-password" element={<PublicRoute><ForgotPasswordPage /></PublicRoute>} />
+      <Route path="/jobs" element={<JobsPage />} />
       <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
       <Route path="/apply" element={<ProtectedRoute><ApplyLayout /></ProtectedRoute>}>
         <Route index element={<Navigate to="postings" replace />} />

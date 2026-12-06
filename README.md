@@ -72,6 +72,14 @@ Nothing changes, and nothing is ever sent, without you.
 
 → [How the Apply Assistant works](docs/apply-assistant.md)
 
+### 🗞️ Daily job listings
+- A public **/jobs** page with fresh openings in **India** and **remote** roles, refreshed every day. No account needed to browse.
+- Sources are official or public APIs only: **Adzuna India** (free key), **Jobicy** remote jobs, and company **Greenhouse / Lever / Ashby** boards filtered to India.
+- Duplicates across sources are shown once; closed and old postings are removed automatically.
+- **Save to tracker** adds a listing to your tracker as "Saved". You always apply on the original posting.
+
+→ [How daily job listings work](docs/job-listings.md)
+
 ### 🔐 Accounts and security
 - JWT authentication with **bcrypt** password hashing.
 - **Email verification and password reset** with single-use 6-digit codes, sent through Brevo's HTTPS API (optional).
@@ -236,6 +244,9 @@ The backend reads its settings from environment variables (or `backend/.env`). [
 | `RATE_LIMIT_BACKEND`, `REDIS_URL` | `memory` (default, single process) or `redis` for multiple workers. |
 | `APPLY_ENABLED`, `APPLY_AI_*` | Apply Assistant kill switch and AI budgets (per user per day, all users per month). |
 | `EMAIL_SYNC_*` | Sync window, message cap, cooldown and time budget. |
+| `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` | Free Adzuna key: adds India job listings to /jobs. Without it, listings come from Jobicy and company boards. |
+| `LISTINGS_CRON_TOKEN` | Secret for the daily refresh call from GitHub Actions (set the same value as the `LISTINGS_CRON_TOKEN` Actions secret). |
+| `LISTINGS_*`, `JOBICY_*` | Listings kill switch, refresh interval, company boards, max age and size. See `backend/.env.example`. |
 
 ### Frontend
 
@@ -320,6 +331,10 @@ Interactive docs are served at **`/docs`** (Swagger UI) and **`/redoc`** when th
 | `GET` | `/api/jobs/{id}` | Get one job | 🔒 |
 | `PUT` | `/api/jobs/{id}` | Update a job | 🔒 |
 | `DELETE` | `/api/jobs/{id}` | Delete a job | 🔒 |
+| `GET` | `/api/listings` | Fresh job openings (`q`, `location`, `remote`, `source`, `page`) | |
+| `GET` | `/api/listings/status` | Last refresh time and counts per source | |
+| `POST` | `/api/listings/{id}/save` | Copy a listing into your tracker as "Saved" | 🔒 |
+| `POST` | `/api/listings/refresh` | Start a refresh (daily cron, `X-Listings-Token` header) | cron token |
 
 </details>
 

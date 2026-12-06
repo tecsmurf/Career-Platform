@@ -119,6 +119,47 @@ class Settings(BaseSettings):
     APPLY_RESUME_MAX_BYTES: int = 5_000_000
 
     # ---------------------------------------------------------------
+    # Job listings: a public feed of fresh openings, refreshed daily
+    # ---------------------------------------------------------------
+    # Sources (all official APIs or public job-board APIs, no scraping):
+    #   * Adzuna India  — needs a free key (developer.adzuna.com). Off until
+    #     ADZUNA_APP_ID and ADZUNA_APP_KEY are both set.
+    #   * Jobicy        — remote jobs open to APAC / anywhere. No key.
+    #   * Company boards (Greenhouse / Lever / Ashby) — no key; only openings
+    #     located in India are kept.
+    LISTINGS_ENABLED: bool = True
+    # In-process daily refresh. Render's free plan sleeps when idle, so the
+    # GitHub Actions workflow (.github/workflows/daily-listings.yml) also calls
+    # POST /api/listings/refresh once a day, and a visitor who finds the feed
+    # older than this also starts a refresh.
+    LISTINGS_SCHEDULER_ENABLED: bool = True
+    LISTINGS_REFRESH_HOURS: int = 24
+    # Shared secret for POST /api/listings/refresh (header X-Listings-Token).
+    # Empty = that endpoint is off.
+    LISTINGS_CRON_TOKEN: str = ""
+    ADZUNA_APP_ID: str = ""
+    ADZUNA_APP_KEY: str = ""
+    ADZUNA_COUNTRY: str = "in"
+    ADZUNA_PAGES: int = 5                 # x 50 newest listings per keyword
+    # Comma-separated keywords; one request per keyword per page. Empty = all newest jobs.
+    ADZUNA_KEYWORDS: str = ""
+    ADZUNA_MAX_DAYS_OLD: int = 7
+    JOBICY_ENABLED: bool = True
+    JOBICY_GEOS: str = "apac,anywhere"
+    # provider:board=Shown name, comma-separated. Each board had India openings
+    # when it was added; boards without any are simply skipped. Weekday is a
+    # hiring platform that posts roles for many Indian startups.
+    LISTINGS_BOARDS: str = (
+        "lever:weekdayworks=Weekday (hiring partner),greenhouse:neysanetwork=Neysa,"
+        "greenhouse:hackerrank=HackerRank,lever:acceldata=Acceldata,lever:getzuma=Zuma,"
+        "lever:valgenesis=ValGenesis"
+    )
+    # A listing is removed this many days after it was posted (or first seen).
+    LISTINGS_MAX_AGE_DAYS: int = 30
+    # Hard cap on stored listings (oldest go first), keeps the free database small.
+    LISTINGS_MAX_TOTAL: int = 5000
+
+    # ---------------------------------------------------------------
     # Account email: verification codes + password reset (Brevo API)
     # ---------------------------------------------------------------
     # Active only when EMAIL_AUTH_ENABLED is true AND both BREVO_API_KEY and
@@ -144,6 +185,10 @@ class Settings(BaseSettings):
     # stop existing users from verifying or resetting their password.
     MAIL_DAILY_SEND_LIMIT: int = 250
     MAIL_DAILY_SIGNUP_LIMIT: int = 150
+
+    @property
+    def adzuna_active(self) -> bool:
+        return bool(self.ADZUNA_APP_ID.strip() and self.ADZUNA_APP_KEY.strip())
 
     @property
     def email_auth_active(self) -> bool:

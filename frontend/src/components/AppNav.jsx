@@ -1,6 +1,6 @@
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
-import { Logo, Logout, Briefcase, Sparkle } from './icons';
+import { Logo, Logout, Briefcase, Sparkle, Search } from './icons';
 
 function initials(name) {
   if (!name) return '?';
@@ -20,6 +20,7 @@ export default function AppNav() {
         <div className="nav__links" role="navigation" aria-label="Sections">
           <NavLink to="/dashboard" className="nav__link" aria-label="Tracker"><Briefcase /> <span>Tracker</span></NavLink>
           <NavLink to="/apply" className="nav__link" aria-label="Apply Assistant"><Sparkle /> <span>Apply Assistant</span></NavLink>
+          <NavLink to="/jobs" className="nav__link" aria-label="Find jobs"><Search /> <span>Find jobs</span></NavLink>
         </div>
       </div>
       <div className="nav__right">

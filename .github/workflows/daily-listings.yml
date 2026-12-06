@@ -1,0 +1,45 @@
+# Refreshes the public job listings once a day.
+#
+# The backend also refreshes itself, but Render's free plan puts the service to
+# sleep when nobody uses it, so this wakes it up and asks for a refresh.
+#
+# Setup (once): in GitHub → Settings → Secrets and variables → Actions add
+#   secret   LISTINGS_CRON_TOKEN  = the same value as LISTINGS_CRON_TOKEN on Render
+#   variable LISTINGS_API_URL     = backend URL (optional, default below)
+name: Daily job listings
+
+on:
+  schedule:
+    - cron: "30 0 * * *"   # 06:00 IST
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Ask the backend to refresh listings
+        env:
+          API_URL: ${{ vars.LISTINGS_API_URL || 'https://career-platform-api.onrender.com' }}
+          TOKEN: ${{ secrets.LISTINGS_CRON_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::error::Add the LISTINGS_CRON_TOKEN repository secret (same value as on Render)."
+            exit 1
+          fi
+          # A sleeping free instance can take a minute to wake: retry for ~5 minutes.
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            code=$(curl -s -o response.json -w '%{http_code}' --max-time 90 \
+              -X POST -H "X-Listings-Token: $TOKEN" "$API_URL/api/listings/refresh" || true)
+            echo "Attempt $attempt: HTTP $code"
+            if [ "$code" = "202" ]; then cat response.json; echo; exit 0; fi
+            if [ "$code" = "403" ] || [ "$code" = "404" ]; then
+              echo "::error::The backend refused the token (HTTP $code). Check LISTINGS_CRON_TOKEN on Render and in GitHub."
+              exit 1
+            fi
+            sleep 30
+          done
+          echo "::error::The backend did not answer."
+          exit 1

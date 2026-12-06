@@ -18,6 +18,7 @@ from app.api.auth import router as auth_router
 from app.api.jobs import router as jobs_router
 from app.api.email_sync import router as email_router
 from app.api.apply import router as apply_router
+from app.api.listings import router as listings_router
 
 router = APIRouter()
 
@@ -27,3 +28,4 @@ router.include_router(auth_router, prefix="/auth", tags=["Authentication"])
 router.include_router(jobs_router, prefix="/jobs", tags=["Jobs"])
 router.include_router(email_router, prefix="/email", tags=["Email Sync"])
 router.include_router(apply_router, prefix="/apply", tags=["Apply Assistant"])
+router.include_router(listings_router, prefix="/listings", tags=["Job Listings"])
