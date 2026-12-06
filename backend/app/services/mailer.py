@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import html
 import logging
+import re
 from dataclasses import dataclass
 
 import httpx
@@ -24,6 +25,25 @@ import httpx
 from app.core.config import settings
 
 logger = logging.getLogger("app.mailer")
+
+_KEY_LIKE = re.compile(r"xkeysib-[A-Za-z0-9-]+|xsmtpsib-[A-Za-z0-9-]+")
+_LONG_DIGITS = re.compile(r"\b\d{6,}\b")
+
+
+def _safe_provider_message(raw: object, api_key: str) -> str:
+    """Brevo's error text, made safe for logs.
+
+    It says *why* a send was refused (e.g. "unrecognised IP address",
+    "sender not valid", "account not activated"), which the code alone does
+    not. Anything key-shaped and any 6+ digit run (verification codes) is
+    masked, and the text is capped so a log line stays short.
+    """
+    if not isinstance(raw, str) or not raw:
+        return ""
+    text = raw.replace(api_key, "[key]") if api_key else raw
+    text = _KEY_LIKE.sub("[key]", text)
+    text = _LONG_DIGITS.sub("[n]", text)
+    return " ".join(text.split())[:240]
 
 
 class MailerError(Exception):
@@ -91,7 +111,11 @@ class BrevoMailer:
         except ValueError:
             body = None
         code = str(body.get("code") or "")[:60] if isinstance(body, dict) else ""
-        logger.warning("mail.send_failed status=%s provider_code=%s", response.status_code, code or "-")
+        detail = _safe_provider_message(body.get("message"), self._api_key) if isinstance(body, dict) else ""
+        logger.warning(
+            "mail.send_failed status=%s provider_code=%s provider_message=%r",
+            response.status_code, code or "-", detail or "-",
+        )
         if response.status_code in (401, 403):
             raise MailerError("The email service rejected the server's credentials.")
         if response.status_code == 429:
