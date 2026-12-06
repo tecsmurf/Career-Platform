@@ -1,479 +1,475 @@
-# 🚀 Career Platform — Full-Stack Job Application Tracker
+<div align="center">
 
-A full-stack web application that helps job seekers **track, manage, and automate** their job application pipeline. Built with **FastAPI**, **React**, and **PostgreSQL**, plus a **secure email integration** that detects application confirmations, interview invitations, offers, and rejections in your inbox and turns them into suggestions you approve before anything changes.
+# Career Platform
+
+**Your job search, finally organised.**
+
+A full-stack job application tracker that keeps every application in one pipeline, reads your inbox for status changes (only with your approval), and drafts tailored applications from your own resume.
+
+[![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
+[Features](#-features) ·
+[Screenshots](#-screenshots) ·
+[Quick start](#-quick-start) ·
+[Configuration](#%EF%B8%8F-configuration) ·
+[API](#-api-reference) ·
+[Deployment](#-deployment) ·
+[Contributing](#-contributing)
+
+<br />
+
+<img src="docs/screenshots/dashboard.png" alt="Career Platform dashboard" width="900" />
+
+</div>
 
 ---
 
-## 🎯 The Problem
+## Why Career Platform?
 
-Job hunting at scale is chaos:
+Job hunting at scale gets messy fast. You apply to dozens of companies across job boards, company sites and referrals. Interview invites sit in your inbox while your spreadsheet still says *Applied*, and rejections go unnoticed for days.
 
-- You apply to **30+ companies** across LinkedIn, company sites, and referrals
-- You lose track of which companies you've heard back from
-- **Interview invites sit in your inbox** while your spreadsheet still says "Applied"
-- Rejection emails go unnoticed for days
-- There's no single source of truth for your entire pipeline
+Career Platform gives you a single source of truth for the whole search:
 
-Spreadsheets don't scale. They can't read your email. They can't auto-update.
+- **One pipeline** for every application, with live stats and a list or board view.
+- **Inbox awareness** that spots confirmations, interviews, offers and rejections, and suggests updates you approve.
+- **An Apply Assistant** that scores your fit for a posting and drafts a tailored resume, cover letter and answers, using only facts from your own profile.
 
-## 💡 The Solution
+Nothing changes, and nothing is ever sent, without you.
 
-This platform gives you:
+---
 
-1. **A centralized dashboard** — every application in one place with real-time stats
-2. **Smart search and filtering** — find any application by company, position, or status
-3. **Email intelligence** — connect Gmail (App Password) or any IMAP mailbox; job-related emails are detected and extracted into suggestions that you review, edit, and approve (applied → interview → offer/rejected)
-4. **Secure multi-user support** — JWT authentication with bcrypt password hashing
+## ✨ Features
+
+### 📋 Application tracker
+- Add, edit and delete applications with company, role, status, location, salary range, link, dates and notes.
+- Track each application through **Saved → Applied → Interview → Offer / Rejected**.
+- Dashboard stats: totals, in-progress count, interviews, offers and response rate.
+- Search by company or role, filter by status, sort and paginate.
+
+### 📬 Email intelligence
+- Connect **Gmail** (with an App Password) or **any IMAP mailbox**.
+- Read-only sync: nothing is sent, deleted or marked as read, and only job-related email is kept.
+- Detects application confirmations, interview invites, offers, rejections, recruiter outreach and job alerts.
+- Extracts company, role, salary and link, using only values that literally appear in the email.
+- Every finding becomes a **suggestion** you can edit, accept or ignore.
+- Optional AI refinement with OpenAI, validated by the same rules.
+
+→ [How the email integration works](docs/email-integration.md)
+
+### 🧭 Apply Assistant
+- Add a posting by **https link or pasted text**, or follow a company's public **Greenhouse, Lever or Ashby** board.
+- Posting analysis, **fit score** against your resume, and verified **company research**.
+- One click prepares a **tailored resume, cover letter, application answers** and an email to a contact named in the posting.
+- A **fabrication guard** rejects any skill, number, degree, name or link that isn't in your own facts.
+- Review, edit and approve the exact version you read; then send it yourself and mark it sent to update the tracker.
+- Upload your base resume as **PDF, DOCX or TXT**. Works fully without AI; with an OpenAI key it can polish drafts within strict per-user and global budgets.
+
+→ [How the Apply Assistant works](docs/apply-assistant.md)
+
+### 🔐 Accounts and security
+- JWT authentication with **bcrypt** password hashing.
+- **Email verification and password reset** with single-use 6-digit codes, sent through Brevo's HTTPS API (optional).
+- **Token-bucket login rate limiting** per account and per client IP, with optional Redis storage.
+- Mailbox credentials are verified before they're saved, then **encrypted at rest** (Fernet, bound to your account).
+- SSRF-safe networking: DNS is resolved once, private networks are refused, and the vetted IP is pinned while TLS is verified.
+- Untrusted content (emails, postings, web pages) is treated as data, and text aimed at AI tools is flagged and kept out of drafting.
+
+→ [Email verification & password reset](docs/email-verification.md) · [Login rate limiting](docs/login-rate-limiting.md)
+
+---
+
+## 📸 Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/login.png" alt="Sign-in page" /></td>
+    <td width="50%"><img src="docs/screenshots/dashboard.png" alt="Dashboard with stats and application list" /></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Sign in</b></td>
+    <td align="center"><b>Dashboard: stats and application list</b></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/board.png" alt="Board view with email intelligence" /></td>
+    <td width="50%" align="center"><img src="docs/screenshots/mobile.png" alt="Mobile dashboard" width="260" /></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Board view and email intelligence</b></td>
+    <td align="center"><b>Mobile</b></td>
+  </tr>
+</table>
 
 ---
 
 ## 🏗️ Architecture
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                        FRONTEND (React + Vite)                  │
-│  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌───────────────┐   │
-│  │  Login   │  │ Register │  │Dashboard │  │  Job Modal    │   │
-│  │  Page    │  │  Page    │  │  Page    │  │  (Add/Edit)   │   │
-│  └──────────┘  └──────────┘  └──────────┘  └───────────────┘   │
-│       │              │            │  ▲               │          │
-│       └──────────────┴────────────┴──┼───────────────┘          │
-│                                      │                          │
-│              Axios Client (JWT auto-attach)                     │
-└──────────────────────────────────────┼──────────────────────────┘
-                                       │ HTTP / REST
-┌──────────────────────────────────────┼──────────────────────────┐
-│                     BACKEND (FastAPI)│                           │
-│                                      ▼                          │
-│  ┌─────────────────────────────────────────────────────────┐    │
-│  │                    API Router Hub                        │    │
-│  │  /api/auth/*    /api/jobs/*    /api/email/*   /api/health│    │
-│  └────┬──────────────┬──────────────┬──────────────────────┘    │
-│       │              │              │                           │
-│       ▼              ▼              ▼                           │
-│  ┌─────────┐   ┌──────────┐   ┌──────────────────────────┐     │
-│  │  Auth   │   │   Job    │   │  Email integration       │     │
-│  │ Service │   │ Service  │   │  • providers (Gmail/IMAP)│     │
-│  │ • hash  │   │ • CRUD   │   │  • SSRF guard + TLS pin  │     │
-│  │ • JWT   │   │ • search │   │  • sync engine (dedup)   │     │
-│  │ • verify│   │ • filter │   │  • classifier (+ AI)     │     │
-│  └────┬────┘   └────┬─────┘   │  • review queue          │     │
-│       │             │         └──────┬────────────┬──────┘     │
-│       ▼             ▼                ▼            │ IMAP over  │
-│  ┌──────────────────────────────────────────┐    │ verified   │
-│  │ PostgreSQL: users · jobs ·               │    │ TLS (993), │
-│  │ email_integrations · email_messages ·    │    │ read-only  │
-│  │ job_suggestions                          │    │            │
-│  └──────────────────────────────────────────┘    │            │
-└──────────────────────────────────────────────────┼────────────┘
-                                                   ▼
-                                        ┌────────────────────┐
-                                        │ Gmail / IMAP inbox │
-                                        └────────────────────┘
-```
+```mermaid
+flowchart LR
+    subgraph Client["Frontend · React 19 + Vite"]
+        UI["Tracker · Email intelligence · Apply Assistant"]
+    end
 
-### Data Flow — Email Sync
+    subgraph API["Backend · FastAPI"]
+        AUTH["/api/auth<br/>JWT · verification · rate limits"]
+        JOBS["/api/jobs<br/>CRUD · search · stats"]
+        EMAIL["/api/email<br/>connect · sync · review"]
+        APPLY["/api/apply<br/>postings · fit · drafts · boards"]
+    end
 
-```
-Connect: provider + email + app password
-     │  verify first (DNS resolved once, all addresses public, IP pinned,
-     │  TLS certificate + host name verified) → only then encrypt & save
-     ▼
-Sync (throttled, bounded window, ≤100 messages)
-     │  EXAMINE INBOX (read-only) → UID SEARCH SINCE → fetch HEADERS
-     │  → dedup by Message-ID → pre-filter → fetch first 128 KB (BODY.PEEK)
-     ▼
-Classify (rules, optional AI) → extract company / position / status
-     │  values must literally appear in the email — nothing is invented
-     ▼
-Suggestion ── "New job: Ramp · AI Engineer (Offer)"  or
-              "Update Linear · Product Engineer: Applied → Rejected"
-     │
-     ▼
-You review → edit → Add / Update   (or Ignore) → job saved
+    DB[("PostgreSQL<br/>SQLAlchemy 2.0 async")]
+    INBOX["Gmail / IMAP<br/>read-only, verified TLS"]
+    BOARDS["Greenhouse · Lever · Ashby<br/>public job boards"]
+    OPENAI["OpenAI<br/>optional"]
+    BREVO["Brevo<br/>optional"]
+
+    UI -- "REST + JWT (Axios)" --> API
+    AUTH & JOBS & EMAIL & APPLY --> DB
+    EMAIL --> INBOX
+    APPLY --> BOARDS
+    EMAIL -. AI extraction .-> OPENAI
+    APPLY -. draft polish .-> OPENAI
+    AUTH -. codes by email .-> BREVO
 ```
 
 ---
 
-## 🛠️ Tech Stack
+## 🛠️ Tech stack
 
-| Layer | Technology | Why |
-|-------|-----------|-----|
-| **Frontend** | React 19 + Vite | Fast dev server, JSX, component-based UI |
-| **Styling** | Vanilla CSS (white + sky design system, CSS-3D bubbles) | Full control, no framework or WebGL bloat |
-| **HTTP Client** | Axios | Request/response interceptors for JWT |
-| **Backend** | FastAPI (Python) | Async, auto-docs, type validation |
-| **ORM** | SQLAlchemy 2.0 (async) | Async DB queries, relationship mapping |
-| **Database** | PostgreSQL 16 | ACID compliance, production-ready |
-| **Auth** | JWT + bcrypt + token-bucket login limiter | Stateless auth, secure hashing, brute-force protection |
-| **Validation** | Pydantic v2 | Request/response schema enforcement |
-| **Email** | IMAP (verified TLS) + provider layer; optional OpenAI | Works with Gmail App Passwords and any IMAP mailbox |
-| **Containerization** | Docker + Docker Compose | One-command local setup |
-
----
-
-## 📁 Project Structure
-
-```
-Career-Platform/
-├── backend/
-│   ├── app/
-│   │   ├── main.py                    # FastAPI app + CORS + lifespan
-│   │   ├── api/
-│   │   │   ├── __init__.py            # Router hub
-│   │   │   ├── auth.py                # POST /register, /login, GET /me
-│   │   │   ├── jobs.py                # Full CRUD + search + filter + stats
-│   │   │   ├── email_sync.py          # /api/email/* — connect, sync, review
-│   │   │   └── health.py              # Health check
-│   │   ├── core/
-│   │   │   └── config.py              # Settings from environment variables
-│   │   ├── database/
-│   │   │   └── connection.py          # Async engine, session factory, init_db
-│   │   ├── models/
-│   │   │   └── models.py              # User + Job tables (SQLAlchemy ORM)
-│   │   ├── schemas/
-│   │   │   ├── user.py                # UserCreate, UserResponse, Token
-│   │   │   └── job.py                 # JobCreate, JobUpdate, JobResponse
-│   │   └── services/
-│   │       ├── auth_service.py        # Password hashing, JWT, user lookup
-│   │       ├── job_service.py         # Job CRUD business logic
-│   │       └── email/                 # Providers, IMAP transport, parsing,
-│   │                                  # classifier, AI extractor, sync, review
-│   ├── tests/
-│   │   ├── test_api.py                # Auth + jobs API tests
-│   │   ├── test_email.py              # Email integration: security, sync, review
-│   │   └── test_imap_integration.py   # Optional: real IMAP server (needs pymap)
-│   ├── Dockerfile
-│   └── requirements.txt
-├── frontend/
-│   ├── src/
-│   │   ├── App.jsx                    # Route definitions (public/protected)
-│   │   ├── api.js                     # Axios client with JWT interceptor
-│   │   ├── hooks/useAuth.jsx          # Auth context provider
-│   │   ├── pages/
-│   │   │   ├── LoginPage.jsx
-│   │   │   ├── RegisterPage.jsx
-│   │   │   └── DashboardPage.jsx      # Stats + filters + job grid + sync
-│   │   ├── components/
-│   │   │   ├── JobCard.jsx            # Job display with status badges
-│   │   │   ├── JobForm.jsx            # Add/edit modal form
-│   │   │   └── email/                 # Email intelligence panel + modals
-│   │   └── index.css                  # Dark theme design system
-│   ├── Dockerfile
-│   └── package.json
-├── mcp_servers/
-│   └── email_reader/
-│       └── server.py                  # Standalone MCP server (not used by the web app)
-├── docker-compose.yml                 # PostgreSQL + Backend + Frontend
-└── .gitignore
-```
+| Layer | Technology |
+|---|---|
+| **Frontend** | React 19, Vite 8, React Router 7, Axios, vanilla CSS with design tokens |
+| **Backend** | FastAPI, Uvicorn, Pydantic v2, pydantic-settings |
+| **Database** | PostgreSQL 16 via SQLAlchemy 2.0 (async, asyncpg); SQLite (aiosqlite) for local runs and tests |
+| **Auth & security** | python-jose (JWT), bcrypt, cryptography (Fernet), token-bucket rate limiting, optional Redis |
+| **Email** | IMAP over verified TLS (Gmail App Passwords and generic IMAP), Brevo HTTPS API for account email |
+| **Documents & parsing** | BeautifulSoup + lxml, pypdf, python-docx, dnspython, httpx |
+| **AI (optional)** | OpenAI (`gpt-4o-mini` by default) |
+| **Testing & tooling** | pytest + pytest-asyncio, `node:test`, oxlint |
+| **Infrastructure** | Docker, Docker Compose, Render (API), Vercel (frontend), Neon (Postgres) |
 
 ---
 
-## 🚀 Getting Started
+## 🚀 Quick start
 
 ### Prerequisites
 
-- Python 3.11+
-- Node.js 18+
-- Docker Desktop (for PostgreSQL)
+- **Python** 3.11+ (3.12 recommended)
+- **Node.js** 20.19+ or 22.12+ (required by Vite 8)
+- **Docker** (optional, for PostgreSQL or the full stack)
 
-### Option 1: Local Development
-
-```bash
-# 1. Start PostgreSQL
-docker run -d --name career_db \
-  -e POSTGRES_USER=postgres \
-  -e POSTGRES_PASSWORD=postgres \
-  -e POSTGRES_DB=career_platform \
-  -p 5432:5432 \
-  postgres:16-alpine
-
-# 2. Backend
-cd backend
-python -m venv venv && source venv/bin/activate  # Windows: .\venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-cp .env.example .env   # Edit with your credentials
-uvicorn app.main:app --reload --port 8000
-
-# 3. Frontend
-cd frontend
-npm install
-npm run dev
-```
-
-### Option 2: Docker Compose
+### Option 1: Docker Compose (one command)
 
 ```bash
+git clone https://github.com/tecsmurf/Career-Platform.git
+cd Career-Platform
 docker compose up --build
 ```
 
-Open:
-- **Frontend**: http://localhost:5173
-- **API Docs**: http://localhost:8000/docs
-- **Health Check**: http://localhost:8000/api/health
-
----
-
-## 📡 API Endpoints
-
-| Method | Endpoint | Description | Auth |
-|--------|----------|-------------|------|
-| `GET` | `/api/auth/config` | Which account-email features are on | ❌ |
-| `POST` | `/api/auth/register` | Create account (with account email on: emails a code, returns a verification ticket) | ❌ |
-| `POST` | `/api/auth/login` | Get JWT token (unverified address: `403 email_not_verified` + ticket) | ❌ |
-| `POST` | `/api/auth/verify-email` | Ticket + 6-digit code → JWT | ❌ |
-| `POST` | `/api/auth/resend-verification` | Ticket → new verification code | ❌ |
-| `POST` | `/api/auth/forgot-password` | Email → reset ticket (+ code if the account exists) | ❌ |
-| `POST` | `/api/auth/reset-password` | Reset ticket + code + new password → JWT; ends other sessions | ❌ |
-| `GET` | `/api/auth/me` | Get profile | ✅ |
-| `GET` | `/api/jobs` | List jobs (filter, search, paginate) | ✅ |
-| `POST` | `/api/jobs` | Create job | ✅ |
-| `GET` | `/api/jobs/{id}` | Get single job | ✅ |
-| `PUT` | `/api/jobs/{id}` | Update job | ✅ |
-| `DELETE` | `/api/jobs/{id}` | Delete job | ✅ |
-| `GET` | `/api/jobs/stats` | Application statistics | ✅ |
-| `GET` | `/api/email/status` | Connection + sync status (never credentials) | ✅ |
-| `POST` | `/api/email/connect` | Verify mailbox credentials, then store encrypted | ✅ |
-| `POST` | `/api/email/test` | Re-verify the stored connection | ✅ |
-| `POST` | `/api/email/sync` | Bounded, idempotent sync → suggestions | ✅ |
-| `POST` | `/api/email/disconnect` | Revoke credentials (jobs are kept) | ✅ |
-| `GET` | `/api/email/messages` | Job-related emails (metadata) | ✅ |
-| `GET` | `/api/email/messages/{id}` | One email, plain text | ✅ |
-| `GET` | `/api/email/suggestions` | Extracted jobs awaiting review | ✅ |
-| `POST` | `/api/email/suggestions/{id}/accept` | Approve (with edits) → create/update job | ✅ |
-| `POST` | `/api/email/suggestions/{id}/dismiss` | Ignore a suggestion | ✅ |
-| `GET` | `/api/apply/status` · `/api/apply/overview` | Apply Assistant status, AI budget, counts | ✅ |
-| `GET/PUT` | `/api/apply/profile` · `/api/apply/resume` | Targets, links, skills · base resume (versioned) | ✅ |
-| `POST` | `/api/apply/resume/upload` | PDF / DOCX / TXT → text | ✅ |
-| `GET/POST` | `/api/apply/postings` | List · add by https link or pasted text | ✅ |
-| `GET` | `/api/apply/postings/{id}` | Analysis, fit, company research, contacts | ✅ |
-| `POST` | `/api/apply/postings/{id}/refresh · track · archive · restore` | Re-score · add to tracker · archive | ✅ |
-| `POST` | `/api/apply/postings/{id}/prepare` | Tailored resume + cover letter + answers (+ email) | ✅ |
-| `GET/PATCH` | `/api/apply/packages/{id}` | Review · edit (voids an approval) | ✅ |
-| `POST` | `/api/apply/packages/{id}/approve · reject · mark-sent` | Approve the exact version reviewed · you sent it → tracker | ✅ |
-| `GET/POST/DELETE` | `/api/apply/sources` · `POST /api/apply/sources/{id}/run` | Public job boards (Greenhouse, Lever, Ashby) | ✅ |
-
-### Query Parameters for `GET /api/jobs`
-
-```
-?status=interview             # applied | interview | offer | rejected | saved
-?search=google                # Search company/position
-?page=1&per_page=10           # Pagination
-?sort_by=created_at&order=desc # Sorting
-```
-
----
-
-## 📧 Email Integration — How It Works
-
-1. **Connect** (Dashboard → Email intelligence → Connect Gmail / Other IMAP provider).
-   Credentials are verified against the real mail server *before* anything is saved, then
-   encrypted (Fernet, bound to your account). Your Career Platform login and your mailbox
-   credentials are separate systems — mailbox credentials never log you in.
-2. **Sync** scans a bounded recent window read-only: nothing is sent, deleted, or marked as read,
-   and only job-related emails are kept (other mail is stored as an anonymous dedup key).
-3. **Detection** scores each candidate email into application confirmation, interview,
-   rejection, offer, recruiter outreach, or job alert, and extracts company, position, salary
-   and job link — only values that actually appear in the email. With `OPENAI_API_KEY` set,
-   an AI model refines the result; its output is validated the same way.
-4. **Review**: each opportunity appears as a suggestion. Edit it, add it to your jobs (or update
-   an existing job's status), or ignore it. Nothing changes without your approval.
-
-### Connect Gmail
-
-1. Turn on **2-Step Verification** for your Google account
-2. Create an **App Password** at [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords)
-3. Make sure **IMAP** is enabled in Gmail settings
-4. In the app: **Connect Gmail** → your address + the 16-letter App Password
-
-Your normal Google password is never accepted. Other providers (Fastmail, Zoho, iCloud, Yahoo…)
-work via **Other IMAP provider** with their IMAP host and an app-specific password.
-
----
-
-## 🧭 Apply Assistant — How It Works
-
-Job intelligence and tailored applications, built into the platform (Tracker ↔ Apply Assistant in the top bar).
-
-```
-Add a posting (https link or pasted text) ─┐            ┌─ follow a company's public board
-                                            ▼            ▼   (Greenhouse / Lever / Ashby API)
-          SSRF-safe fetch → analysis → injection scan → dedup → fit score → company research
-                                            │
-                     "Prepare application"  ▼
-   tailored resume (re-order only) · cover letter · answers · email to a contact named in the posting
-                                            │  every document checked by the fabrication guard
-                                            ▼
-          Review: edit (new review ID) → Approve (bound to that ID) → copy final → you send it
-                                            ▼
-                         Mark as sent → tracker job moves to "Applied"
-```
-
-- **Nothing is ever sent.** Approving freezes a copy-ready final version; you submit it yourself and mark it sent.
-- **No invented facts.** Fit scores and drafts use only your resume and profile. The fabrication guard rejects any
-  skill, number, degree, certification, name, link or address in a draft that isn't in your facts. Personal or legal
-  questions (work authorization, salary, notice period) are left for you to answer.
-- **Approval binding.** Each package has a sha256 of its exact content. Approve sends the ID you reviewed; a mismatch
-  is refused (409). Any edit creates a new ID and voids an earlier approval. All transitions are compare-and-set, so a
-  double click can't approve twice. Every step is logged in the package history.
-- **Contacts** come only from text the employer published, with the quote they came from — addresses are never guessed.
-- **Company research** shows verified facts (posting + the employer's homepage title/description) with their source,
-  and a separately labelled interpretation.
-- **Untrusted content.** Postings and web pages are data. Text that addresses AI tools (and CSS-hidden text) is flagged,
-  shown to you, and kept out of AI drafting. Link fetching is https-only, refuses private/reserved networks (checked on
-  every redirect), pins the vetted IP while verifying TLS for the host name, and caps size and time.
-- **AI is optional.** Without `OPENAI_API_KEY` every feature works with deterministic drafts. With it, the cover letter
-  can be polished by the model — accepted only if it passes the guard — within a per-user daily and a global monthly
-  budget enforced *before* each call (`APPLY_AI_*` settings). `APPLY_ENABLED=false` turns the whole feature off.
-
-## ✉️ Email Verification & Password Reset
-
-Sign-up and password reset use **6-digit codes sent by email** through **Brevo's HTTPS API**
-(`app/services/mailer.py`, `app/services/email_auth.py`) — HTTPS because Render's free tier blocks
-outbound SMTP. Password sign-in stays; mailbox (IMAP) credentials remain a separate system.
-
-**Switching it on** (Render → Environment):
-
-| Variable | Value |
+| Service | URL |
 |---|---|
-| `BREVO_API_KEY` | API key from Brevo → SMTP & API → API keys (never logged or returned) |
-| `MAIL_FROM_ADDRESS` | A sender address **verified in your Brevo account**, e.g. `no-reply@yourdomain.com` |
-| `MAIL_FROM_NAME` | Optional, default `Career Platform` |
-| `CLIENT_IP_HEADER` | Recommended: `CF-Connecting-IP`, so the per-IP limits below are active |
+| Frontend | http://localhost:5173 |
+| API docs (Swagger) | http://localhost:8000/docs |
+| Health check | http://localhost:8000/api/health |
 
-Until both the key and the sender are set (or with `EMAIL_AUTH_ENABLED=false`) everything works as
-before: sign-up returns a session immediately and "Forgot password?" is hidden — nothing pretends
-to send email. The two new tables (`user_auth_state`, `email_codes`) are created on startup;
-no existing table changes.
+### Option 2: Run locally
 
-**How it behaves when on**
+**1. Database.** Start PostgreSQL, or skip this step and use SQLite (see below).
 
-- **Sign-up** emails a code and returns no session until the code is entered. If the email can't
-  be sent, the account is not created and the user is told so.
-- **Existing accounts** verify once, at their next sign-in: a correct password answers
-  `403 email_not_verified` and emails a code. Sessions from before the switch end at the next request.
-- **Verification ticket.** Codes are entered together with a short-lived signed ticket that is
-  only handed out after the password was presented. Someone who registers another person's address
-  can't get that person to verify it for them; the real owner takes the address back with
-  "Forgot password?", which also counts as verification.
-- **Password reset** sets the new password, marks the address verified and **ends every other
-  session** (each JWT carries a token version that the reset bumps). Reset codes are bound to the
-  reset ticket they were requested with, so a stranger's wrong guesses or new requests can't burn
-  or replace the owner's code.
-- **Codes:** random, 15 minutes, single use, 3 guesses each; only an HMAC of the code is stored.
-  The newest delivered code is the only one accepted.
-- **Limits:** one code per minute per account (per reset request for reset codes), 5 per hour and
-  10 per day per account and purpose, plus a global `MAIL_DAILY_SEND_LIMIT` (default 250; Brevo's
-  free plan allows 300/day). Accounts that signed up but never verified draw from a separate
-  `MAIL_DAILY_SIGNUP_LIMIT` share (default 150), so fake sign-ups can't use up the emails that
-  verified and pre-existing users need. Per-IP throttles apply when the client IP is known.
-- **Honest replies:** forgot-password answers the same for unknown addresses; it differs only when
-  an account hit its code limit (429) or the email couldn't be sent (503).
+```bash
+docker run -d --name career_db \
+  -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=career_platform \
+  -p 5432:5432 postgres:16-alpine
+```
 
-**Known limits.** Someone who knows an address can request reset codes for it until that account's
-hourly/daily cap is reached (each request emails the owner), delaying the owner's reset for up to a
-day; a CAPTCHA on sign-up and reset would be the next step. Someone with many real mailboxes can
-create verified accounts and spend the general share of the daily quota.
+**2. Backend**
 
-## 🔐 Login Rate Limiting
+```bash
+cd backend
+python -m venv venv
+source venv/bin/activate          # Windows: .\venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+cp .env.example .env              # then edit the values
+uvicorn app.main:app --reload --port 8000
+```
 
-`POST /api/auth/login` is protected by **token buckets** (`app/core/token_bucket.py`,
-`app/services/login_limiter.py`):
+> **Zero-setup option:** set `DATABASE_URL=sqlite+aiosqlite:///./local.db` in `backend/.env` to run without PostgreSQL. Tables are created automatically on startup.
 
-| Bucket | Key | Capacity | Refill |
-|---|---|---|---|
-| Per account (primary) | submitted email, `.strip().lower()` | 50 attempts | +1 every 1.2 s (≈41.7/min) |
-| Per client IP (defence in depth) | client address (IPv6 grouped by /64) | 100 attempts | +1 every 3 s |
+**3. Frontend**
 
-- Every login request that reaches credential verification takes one token **before** the
-  database lookup or bcrypt runs — successful logins included. Tokens regenerate gradually
-  (`floor(elapsed / 1.2 s)`, monotonic clock); there is no fixed-window reset and no lockout
-  state, so a legitimate user waits at most ~1.2 s once a burst is spent.
-- Empty bucket → `429 {"detail": "Too many login attempts. Please try again shortly."}` with
-  `Retry-After` in whole seconds (exposed to the frontend via CORS). The response is identical
-  for existing and unknown accounts; bad credentials still get the generic 401. Unknown emails
-  also cost a bcrypt check, so response time does not reveal whether an account exists.
-- Identifiers are stored and logged only as truncated HMAC-SHA256 digests; at most one
-  `login rate limit triggered` log line per bucket per minute.
-- **Storage:** `RATE_LIMIT_BACKEND=memory` (default) is atomic within one process — correct for
-  the current single-worker Render service. Running several workers/instances? Set
-  `RATE_LIMIT_BACKEND=redis` + `REDIS_URL`: the whole bucket update is one Lua script (atomic in
-  Redis, using the Redis server clock). If Redis is unreachable it falls back to in-process buckets.
-- **Client IP behind a proxy:** set `CLIENT_IP_HEADER` to a header your edge proxy overwrites
-  (Render sits behind Cloudflare: `CF-Connecting-IP`). In production the IP bucket stays off until
-  this is set, because keying on the proxy's address would throttle every user together.
-  `X-Forwarded-For` is never trusted implicitly (its leftmost entries are client-controlled).
+```bash
+cd frontend
+npm install
+npm run dev                       # http://localhost:5173
+```
 
-The login screen shows a single toast — *"Too many login attempts. Please wait a moment before
-trying again."* — and disables the button for the `Retry-After` window. It never retries or
-resends the password on its own.
+The frontend talks to `http://localhost:8000` by default. Set `VITE_API_URL` to point it elsewhere.
 
 ---
 
-## 🎨 Design System
+## ⚙️ Configuration
 
-White + sky blue (`#38BDF8` / `#0EA5E9` / `#0284C7`) on `#FFFFFF` / `#F7FAFC`, Inter, soft
-layered shadows; no purple/violet/indigo, amber only as the warning colour. Tokens live at the
-top of `frontend/src/index.css`.
+The backend reads its settings from environment variables (or `backend/.env`). [`backend/.env.example`](backend/.env.example) lists every option with its default.
 
-The signature element is a field of **3D glass bubbles carrying company logos**
-(`frontend/src/components/bubbles/`): `CompanyBubble` (the orb), `FloatingBubble` (position,
-depth, float), `FloatingCompanyBubble`, `FloatingBubbleField` (renders a config list),
-`ParallaxScene` (perspective, mouse parallax, hover) and `BubbleBackground` (fixed backdrop).
-Scenes are data in `frontend/src/lib/companies.js`.
+### Core
 
-- Pure CSS 3D — `perspective`, `translateZ`, transform/opacity animation; no WebGL.
-- Depth layers: far bubbles are smaller, fainter, blurred, slower and parallax less.
-- Each bubble has its own seeded duration (12–20 s), drift, delay and logo sway.
-- Density: 16 on desktop, 10 on tablet, 3–5 on phones (placed in bands clear of the form).
-- Decorative only: `pointer-events: none`, `aria-hidden`, always behind content. Hover is
-  detected from the pointer position, and only over empty space.
-- `prefers-reduced-motion`: float, sway and parallax off; the bubbles stay.
-- Logos: [Simple Icons](https://simpleicons.org) (CC0 package) for Google, Apple, Meta, NVIDIA,
-  Netflix, Tesla, Uber and Spotify. Brands that asked Simple Icons to remove their marks
-  (Microsoft, Amazon, OpenAI, Adobe, IBM, Salesforce, Oracle, LinkedIn) are shown as plain text.
-  All names/logos are trademarks of their owners and are decorative only.
+| Variable | Required | Description |
+|---|---|---|
+| `DATABASE_URL` | ✅ | Async SQLAlchemy URL, e.g. `postgresql+asyncpg://user:pass@host:5432/db` or `sqlite+aiosqlite:///./local.db` |
+| `SECRET_KEY` | ✅ in production | JWT signing key. Generate with `openssl rand -hex 32`. The app refuses to boot in production without a strong one. |
+| `ENVIRONMENT` | | `development` (default) or `production` (turns on safety checks) |
+| `ALLOWED_ORIGINS` | Recommended | Comma-separated exact frontend origins for CORS |
+| `EMAIL_ENCRYPTION_KEY` | Recommended | Fernet key(s) for stored mailbox credentials. Comma-separate to rotate. Derived from `SECRET_KEY` if empty. |
+
+### Optional features
+
+| Variable | Description |
+|---|---|
+| `OPENAI_API_KEY`, `OPENAI_MODEL` | Enables AI email extraction and cover-letter polish. Everything works without it. |
+| `BREVO_API_KEY`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | Turns on email verification and password reset. Off until both the key and a verified sender are set. |
+| `CLIENT_IP_HEADER` | Header your edge proxy overwrites with the real client IP (e.g. `CF-Connecting-IP`). Enables per-IP limits in production. |
+| `RATE_LIMIT_BACKEND`, `REDIS_URL` | `memory` (default, single process) or `redis` for multiple workers. |
+| `APPLY_ENABLED`, `APPLY_AI_*` | Apply Assistant kill switch and AI budgets (per user per day, all users per month). |
+| `EMAIL_SYNC_*` | Sync window, message cap, cooldown and time budget. |
+
+### Frontend
+
+| Variable | Description |
+|---|---|
+| `VITE_API_URL` | Backend base URL. Defaults to `http://localhost:8000`. |
+
+---
+
+## 📜 Scripts
+
+**Frontend** (`frontend/`)
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start the Vite dev server with hot reload |
+| `npm run build` | Build for production into `dist/` |
+| `npm run preview` | Serve the production build locally |
+| `npm run lint` | Lint with oxlint |
+| `npm test` | Run unit tests with `node:test` |
+
+**Backend** (`backend/`)
+
+| Command | What it does |
+|---|---|
+| `uvicorn app.main:app --reload` | Start the API with auto-reload |
+| `pytest` | Run the test suite |
 
 ---
 
 ## 🧪 Testing
 
 ```bash
+# Backend
 cd backend
-pytest tests/ -v                      # 319 tests (auth, email verification & reset, jobs, login rate limiter, email, apply assistant)
-pip install pymap && pytest tests/    # + 4 real-IMAP-server integration tests
-# Redis-backed limiter tests run when `redis-server` is on PATH (or set REDIS_TEST_URL)
+pytest -v                         # auth, verification & reset, jobs, rate limiting, email, Apply Assistant
+pip install pymap && pytest       # adds integration tests against a real IMAP server
 
+# Frontend
 cd frontend
-npm test                              # 26 unit tests (node:test, no extra dependencies)
+npm test
 ```
 
-The email suite covers SSRF (private/internal hosts, DNS rebinding), TLS verification,
-credential leakage (responses and logs), cross-user isolation, idempotent sync, malformed and
-oversized email, provider failures, throttling, review/accept races, and disconnect.
-The account-email suite (`tests/test_email_auth.py`) covers the sign-up, sign-in and reset flows,
-tickets, wrong/expired/parallel guesses, cooldowns and caps under concurrency, quota shares,
-provider failures (nothing half-created), token invalidation, and the Brevo request and errors —
-with a fake mailer, so no email is sent.
-The rate-limiter suite uses an injected clock (no sleeps): burst of 50, the 51st → 429,
-one token per 1.2 s, the cap, concurrent last-token races (threads, asyncio and Redis Lua),
-per-account and per-IP independence, and the successful-login policy.
+Highlights of what the suites cover:
+
+- **Email:** SSRF (private hosts, DNS rebinding), TLS verification, credential leakage in responses and logs, cross-user isolation, idempotent sync, malformed and oversized mail, and review races.
+- **Account email:** sign-up, sign-in and reset flows, wrong, expired and parallel code guesses, cooldowns and caps under concurrency, and token invalidation, using a fake mailer.
+- **Rate limiting:** an injected clock (no sleeps) checks bursts, refill, caps and last-token races across threads, asyncio and Redis Lua.
+
+Redis-backed limiter tests run automatically when `redis-server` is on your `PATH` (or set `REDIS_TEST_URL`).
 
 ---
 
-## 🔮 Future Improvements
+## 📡 API reference
 
-- [ ] **Analytics dashboard** — application funnel visualization, response rate tracking, time-to-response metrics
-- [ ] **Calendar integration** — sync interview dates to Google Calendar
-- [ ] **LinkedIn scraper** — auto-import job postings from LinkedIn saves
-- [ ] **Browser extension** — one-click "Save to Career Platform" from any job posting page
-- [ ] **Team mode** — share pipeline with career coaches or mentors
-- [ ] **Notification system** — push alerts for status changes and follow-up reminders
-- [ ] **Mobile app** — React Native companion app
+Interactive docs are served at **`/docs`** (Swagger UI) and **`/redoc`** when the backend is running. All routes live under `/api`.
+
+<details>
+<summary><b>Authentication</b> (<code>/api/auth</code>)</summary>
+
+| Method | Endpoint | Description | Auth |
+|---|---|---|---|
+| `GET` | `/api/auth/config` | Which account-email features are on | |
+| `POST` | `/api/auth/register` | Create an account (emails a code when verification is on) | |
+| `POST` | `/api/auth/login` | Sign in and get a JWT | |
+| `POST` | `/api/auth/verify-email` | Ticket + 6-digit code → JWT | |
+| `POST` | `/api/auth/resend-verification` | Send a new verification code | |
+| `POST` | `/api/auth/forgot-password` | Request a reset code | |
+| `POST` | `/api/auth/reset-password` | Reset the password and end other sessions | |
+| `GET` | `/api/auth/me` | Current user profile | 🔒 |
+
+</details>
+
+<details>
+<summary><b>Jobs</b> (<code>/api/jobs</code>)</summary>
+
+| Method | Endpoint | Description | Auth |
+|---|---|---|---|
+| `GET` | `/api/jobs` | List jobs (`status`, `search`, `page`, `per_page`, `sort_by`, `order`) | 🔒 |
+| `POST` | `/api/jobs` | Create a job | 🔒 |
+| `GET` | `/api/jobs/stats` | Application statistics | 🔒 |
+| `GET` | `/api/jobs/{id}` | Get one job | 🔒 |
+| `PUT` | `/api/jobs/{id}` | Update a job | 🔒 |
+| `DELETE` | `/api/jobs/{id}` | Delete a job | 🔒 |
+
+</details>
+
+<details>
+<summary><b>Email intelligence</b> (<code>/api/email</code>)</summary>
+
+| Method | Endpoint | Description | Auth |
+|---|---|---|---|
+| `GET` | `/api/email/status` | Connection and sync status (never credentials) | 🔒 |
+| `POST` | `/api/email/connect` | Verify mailbox credentials, then store them encrypted | 🔒 |
+| `POST` | `/api/email/test` | Re-verify the stored connection | 🔒 |
+| `POST` | `/api/email/sync` | Bounded, idempotent sync → suggestions | 🔒 |
+| `POST` | `/api/email/disconnect` | Revoke credentials (jobs are kept) | 🔒 |
+| `GET` | `/api/email/messages` | Job-related emails (metadata) | 🔒 |
+| `GET` | `/api/email/messages/{id}` | One email as plain text | 🔒 |
+| `GET` | `/api/email/suggestions` | Suggestions awaiting review | 🔒 |
+| `POST` | `/api/email/suggestions/{id}/accept` | Approve (with edits) → create or update a job | 🔒 |
+| `POST` | `/api/email/suggestions/{id}/dismiss` | Ignore a suggestion | 🔒 |
+
+</details>
+
+<details>
+<summary><b>Apply Assistant</b> (<code>/api/apply</code>)</summary>
+
+| Method | Endpoint | Description | Auth |
+|---|---|---|---|
+| `GET` | `/api/apply/status`, `/api/apply/overview` | Feature status, AI budget and counts | 🔒 |
+| `GET` `PUT` | `/api/apply/profile` | Targets, links and skills | 🔒 |
+| `GET` `PUT` | `/api/apply/resume` | Base resume (versioned) | 🔒 |
+| `POST` | `/api/apply/resume/upload` | Upload PDF, DOCX or TXT → text | 🔒 |
+| `GET` `POST` | `/api/apply/postings` | List postings, or add one by link or pasted text | 🔒 |
+| `GET` | `/api/apply/postings/{id}` | Analysis, fit, company research and contacts | 🔒 |
+| `POST` | `/api/apply/postings/{id}/refresh` · `track` · `archive` · `restore` | Re-score, add to tracker, archive or restore | 🔒 |
+| `POST` | `/api/apply/postings/{id}/prepare` | Tailored resume, cover letter, answers and email | 🔒 |
+| `GET` | `/api/apply/packages`, `/api/apply/packages/{id}` | List or review application packages | 🔒 |
+| `PATCH` | `/api/apply/packages/{id}` | Edit a package (voids an earlier approval) | 🔒 |
+| `POST` | `/api/apply/packages/{id}/approve` · `reject` · `mark-sent` | Approve the exact version reviewed, reject, or mark as sent | 🔒 |
+| `GET` `POST` | `/api/apply/sources` | List or follow public job boards | 🔒 |
+| `DELETE` | `/api/apply/sources/{id}` | Stop following a board | 🔒 |
+| `POST` | `/api/apply/sources/{id}/run` | Check a board for new postings now | 🔒 |
+
+</details>
+
+<details>
+<summary><b>Health</b></summary>
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/api/health` | Service health check |
+
+</details>
+
+---
+
+## 📁 Project structure
+
+```
+Career-Platform/
+├── backend/
+│   ├── app/
+│   │   ├── main.py              # FastAPI app, CORS, lifespan
+│   │   ├── api/                 # Routers: auth, jobs, email_sync, apply, health
+│   │   ├── core/                # Config, encryption, rate limiting, token buckets
+│   │   ├── database/            # Async engine, sessions, table creation
+│   │   ├── models/              # SQLAlchemy models (users, jobs, email, apply, auth)
+│   │   ├── schemas/             # Pydantic request/response models
+│   │   └── services/
+│   │       ├── auth_service.py  # Password hashing, JWT, user lookup
+│   │       ├── email_auth.py    # Verification and reset codes
+│   │       ├── mailer.py        # Brevo HTTPS mailer
+│   │       ├── job_service.py   # Job CRUD, search and stats
+│   │       ├── email/           # Providers, IMAP transport, parsing, classifier, sync, review
+│   │       └── apply/           # Fetching, analysis, fit, research, tailoring, guard
+│   ├── tests/                   # pytest suites
+│   ├── .env.example
+│   ├── requirements.txt
+│   └── Dockerfile
+├── frontend/
+│   ├── src/
+│   │   ├── App.jsx              # Routes (public and protected)
+│   │   ├── api.js               # Axios client with JWT interceptor
+│   │   ├── pages/               # Auth pages, dashboard, apply/* pages
+│   │   ├── components/          # Job cards and forms, email panel, navigation, UI parts
+│   │   ├── hooks/               # Auth, auth config, countdown, reduced motion
+│   │   ├── lib/                 # UI helpers with unit tests
+│   │   └── index.css            # Design tokens and global styles
+│   ├── vercel.json              # SPA rewrites for Vercel
+│   ├── package.json
+│   └── Dockerfile
+├── mcp_servers/email_reader/    # Standalone MCP email reader (not used by the web app)
+├── docs/                        # Feature deep-dives and screenshots
+├── Dockerfile                   # Backend image used for Render
+└── docker-compose.yml           # PostgreSQL + backend + frontend
+```
+
+---
+
+## ☁️ Deployment
+
+The reference deployment runs entirely on free tiers:
+
+| Component | Platform | Notes |
+|---|---|---|
+| Database | [Neon](https://neon.tech) | Serverless PostgreSQL. A `?sslmode=require` URL is handled for asyncpg automatically. |
+| Backend | [Render](https://render.com) | Built from the root [`Dockerfile`](Dockerfile). Set `ENVIRONMENT=production`, `DATABASE_URL`, `SECRET_KEY`, `ALLOWED_ORIGINS`, and ideally `EMAIL_ENCRYPTION_KEY` and `CLIENT_IP_HEADER=CF-Connecting-IP`. |
+| Frontend | [Vercel](https://vercel.com) | Root directory `frontend`, build `npm run build`, output `dist`. Set `VITE_API_URL` to the Render URL. [`vercel.json`](frontend/vercel.json) handles SPA routing. |
+
+**Production checklist**
+
+- [ ] `ENVIRONMENT=production` and a strong, unique `SECRET_KEY`
+- [ ] `ALLOWED_ORIGINS` pinned to your frontend URL
+- [ ] `EMAIL_ENCRYPTION_KEY` set, so rotating `SECRET_KEY` doesn't invalidate stored mailbox credentials
+- [ ] `CLIENT_IP_HEADER` set if you sit behind a proxy, so per-IP login limits are active
+- [ ] `RATE_LIMIT_BACKEND=redis` with `REDIS_URL` if you run more than one worker
+- [ ] Brevo key and verified sender, if you want email verification and password reset
+
+---
+
+## 🗺️ Roadmap
+
+- [ ] Analytics: application funnel, response rates and time-to-response
+- [ ] Calendar sync for interview dates
+- [ ] Browser extension to save a posting in one click
+- [ ] Follow-up reminders and notifications
+- [ ] Outlook / Microsoft 365 support (needs OAuth, since Microsoft disabled IMAP basic auth)
+- [ ] Background workers for email sync
+
+---
+
+## 🤝 Contributing
+
+Contributions are welcome.
+
+1. Fork the repository and create a branch: `git checkout -b feature/my-change`
+2. Make your change, with tests where it makes sense.
+3. Run the checks:
+   ```bash
+   cd backend && pytest
+   cd ../frontend && npm run lint && npm test
+   ```
+4. Commit with a clear message (e.g. `feat(apply): add Workable boards`) and open a pull request describing what changed and why.
+
+Found a security issue? Please don't open a public issue. Contact the maintainer privately through GitHub instead.
 
 ---
 
 ## 📄 License
 
-MIT License — free to use, modify, and distribute.
+Released under the [MIT License](LICENSE).
+
+<div align="center">
+<sub>Built with FastAPI and React by <a href="https://github.com/tecsmurf">@tecsmurf</a>.</sub>
+</div>
