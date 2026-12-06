@@ -661,6 +661,24 @@ async def test_brevo_errors_never_leak_the_key(status, needle, caplog):
     assert "042917" not in caplog.text
 
 
+async def test_brevo_refusal_reason_is_logged_without_secrets(caplog):
+    def handler(request):
+        return httpx.Response(401, json={
+            "code": "unauthorized",
+            "message": "We have detected you are using an unrecognised IP address 203.0.113.7. "
+                       "Key xkeysib-secret, other xkeysib-abc123-def, code 042917",
+        })
+
+    mailer = BrevoMailer(api_key="xkeysib-secret", sender_email="no-reply@x.com", sender_name="CP",
+                         transport=httpx.MockTransport(handler))
+    caplog.set_level(logging.DEBUG)
+    with pytest.raises(MailerError):
+        await mailer.send(_message())
+    assert "unrecognised IP address 203.0.113.7" in caplog.text
+    assert "provider_code=unauthorized" in caplog.text
+    assert "xkeysib-" not in caplog.text and "042917" not in caplog.text
+
+
 async def test_brevo_timeout_and_network_errors():
     def slow(request):
         raise httpx.ReadTimeout("timed out", request=request)
